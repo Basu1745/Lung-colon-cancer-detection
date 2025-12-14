@@ -15,6 +15,4 @@ and Explainable AI techniques to visualize model decisions.
 ## Dataset
 Lung and Colon Cancer Histopathological Images (Kaggle)
 
-## How to Run the Application
 
-1. Clone the repository:
