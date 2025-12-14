@@ -8,9 +8,7 @@ import matplotlib.pyplot as plt
 from lime import lime_image
 from skimage.segmentation import mark_boundaries
 
-# -------------------------------
-# CONFIG
-# -------------------------------
+
 IMG_SIZE = (128, 128)
 CLASS_NAMES = ['colon_aca', 'colon_n', 'lung_aca', 'lung_n', 'lung_scc']
 
@@ -24,27 +22,21 @@ st.markdown("""
 """)
 
 
-# -------------------------------
-# LOAD MODEL
-# -------------------------------
+
 @st.cache_resource
 def load_trained_model():
     return load_model("model/efficientnet_model.h5")
 
 model = load_trained_model()
 
-# -------------------------------
-# IMAGE PREPROCESSING
-# -------------------------------
+
 def preprocess_image(img):
     img = img.resize(IMG_SIZE)
     img_array = np.array(img)
     img_array = preprocess_input(img_array)
     return np.expand_dims(img_array, axis=0)
 
-# -------------------------------
-# GRAD-CAM
-# -------------------------------
+
 def grad_cam(img_array, model, layer_name="top_conv"):
     grad_model = tf.keras.models.Model(
         model.inputs,
@@ -66,18 +58,13 @@ def grad_cam(img_array, model, layer_name="top_conv"):
     heatmap = tf.maximum(heatmap, 0) / tf.reduce_max(heatmap)
     return heatmap.numpy()
 
-# -------------------------------
-# LIME
-# -------------------------------
+
 explainer = lime_image.LimeImageExplainer()
 
 def lime_predict(images):
     images = preprocess_input(images)
     return model.predict(images)
 
-# -------------------------------
-# UI
-# -------------------------------
 uploaded_file = st.file_uploader("Upload Histopathology Image", type=["jpg","png","jpeg"])
 
 if uploaded_file:
@@ -93,9 +80,7 @@ if uploaded_file:
     st.write(f"**Class:** {pred_class}")
     st.write(f"**Confidence:** {confidence:.2f}%")
 
-    # -------------------------------
-    # Grad-CAM
-    # -------------------------------
+   
     st.subheader("Grad-CAM Visualization")
     heatmap = grad_cam(img_array, model)
 
@@ -105,9 +90,7 @@ if uploaded_file:
     ax.axis("off")
     st.pyplot(fig)
 
-    # -------------------------------
-    # LIME
-    # -------------------------------
+    
     st.subheader("LIME Explanation")
     explanation = explainer.explain_instance(
         np.array(img.resize(IMG_SIZE)).astype("double"),
